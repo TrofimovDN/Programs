@@ -4,24 +4,22 @@ class Node:
         self.left = None
         self.right = None
 
-def insert(root, val):
-    """Вставка элемента в BST"""
-    if root is None:
-        return Node(val)
-    if val < root.val:
-        root.left = insert(root.left, val)
-    else:
-        root.right = insert(root.right, val)
-    return root
+def build_tree_from_array(arr):
+    """Строит дерево из массива по уровневому порядку, учитывая None"""
+    if not arr:
+        return None
 
+    nodes = [None if val is None else Node(val) for val in arr]
 
-def build_bst(arr):
-    """Строит BST из массива чисел"""
-    root = None
-    for val in arr:
-        root = insert(root, val)
-    return root
-
+    for i in range(len(arr)):
+        if nodes[i] is not None:
+            left_index = 2*i + 1
+            right_index = 2*i + 2
+            if left_index < len(arr):
+                nodes[i].left = nodes[left_index]
+            if right_index < len(arr):
+                nodes[i].right = nodes[right_index]
+    return nodes[0]  # корень дерева
 
 def is_balanced(root):
     """Проверка сбалансированности"""
@@ -34,29 +32,32 @@ def is_balanced(root):
         balanced = left_ok and right_ok and abs(lh - rh) <= 1
         return height, balanced
     return dfs(root)[1]
-
+def is_bst(node, min_val=float('-inf'), max_val=float('inf')):
+    """Проверка BST"""
+    if node is None:
+        return True
+    if not (min_val < node.val < max_val):
+        return False
+    return is_bst(node.left, min_val, node.val) and is_bst(node.right, node.val, max_val)
 
 def print_tree(node, level=0):
-    """Печать дерева боком"""
+    """Печать дерева"""
     if node is not None:
         print_tree(node.right, level + 1)
         print("    " * level + str(node.val))
         print_tree(node.left, level + 1)
 
-
-
-# Демонстрация 
-
 if __name__ == "__main__":
-    # ввод значений вручную
-    arr = list(map(int, input("Введите элементы дерева через пробел: ").split()))
-    root = build_bst(arr)
+    raw = input("Введите элементы дерева через пробел (пустое = None): ").split()
+    arr = [int(x) if x != "None" else None for x in raw]
+
+    root = build_tree_from_array(arr)
 
     print("\nСтруктура дерева:")
     print_tree(root)
 
     print("\nПроверка сбалансированности:")
     print("Tree is ABS" if is_balanced(root) else "Tree is NOT ABS")
-
-#пример сбалансированное дерево 10 5 15 3 7 12 18
-#пример несбалансированного дерева 10 5 3 2 1
+    print("\nПроверка BST:")
+    print("Tree is BST" if is_bst(root) else "Tree is NOT BST")
+    #
